@@ -173,6 +173,10 @@ public class FestivalMeetingPointBackfillService {
 
 ### 3.3 placeholder 값 규칙
 
+참가자의 상태방도 이 접두어로 안내 문구를 나눈다. `AUTO-` 장소는 "축제장 대표 위치예요", 그 외는
+"운영자가 확인한 공개 장소예요"로 표시한다. 자동 생성된 장소를 수정만 하면 접두어가 남으므로,
+운영자가 확인한 장소로 안내하려면 새 장소로 등록해야 한다.
+
 | 필드 | 값 | 이유 |
 |---|---|---|
 | `kakaoPlaceId` | `"AUTO-" + festival.contentId` | `festival_id + kakao_place_id` unique 제약을 만족하고, 실제 카카오 장소 검색으로 등록된 값이 아님을 접두어로 구분해 관리자 화면에서 "자동 생성됨" 표시에 활용할 수 있다. `contentId`는 관광공사 축제 고유 ID라 축제당 항상 유일하다. |

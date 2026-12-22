@@ -75,7 +75,7 @@ backend는 데이터 정합성 상태(`ACTIVE`/`ENDED`/`HIDDEN`)만 관리하고
 `festivals` 테이블에는 목록 조회용(`searchFestival2`) 데이터만 있어서, 소개글(`intro`)·이용정보(`infoItems`)·프로그램(`programs`)은 별도 TourAPI 오퍼레이션 3개를 **DB 동기화 없이, 축제 상세 조회 시점에 라이브로 호출**해 채웁니다.
 
 - `TourApiClient`에 `fetchDetailCommon`(소개글, `detailCommon2`), `fetchDetailIntroFestival`(이용정보 원본 필드, `detailIntro2`, `contentTypeId=15` 전용 필드셋), `fetchDetailInfo`(프로그램/세부 일정 반복 항목, `detailInfo2`) 3개 메서드를 추가했습니다(`KoreaTourApiRestClient`). 기존 `searchFestival2`/`areaBasedList2`와 같은 응답 파서(`TourApiResponseParser`)를 그대로 재사용합니다 — `items.item`이 배열이든 단일 객체든 이미 처리하도록 돼 있었습니다.
-- `FestivalDetailInfoService`(신규)가 `FestivalQueryService.getFestivalDetail()`에서 호출되어 위 3개를 합쳐 `intro`/`infoItems`(주최·이용시간·예매처 등 라벨-값 목록)/`programs`(프로그램명·설명)를 만듭니다.
+- `FestivalDetailInfoService`(신규)가 `FestivalQueryService.getFestivalDetail()`에서 호출되어 위 3개를 합쳐 `intro`/`infoItems`(주최·이용시간·예매처 등 라벨-값 목록)/`programs`(프로그램명·설명)를 만듭니다. 주최·주관 전화번호가 원본에 구분자 없이 붙어 오면(`033-000-0000033-000-0001`) 쉼표로 나눕니다.
 - **부분 실패 허용**: 소개글/이용정보/프로그램 3개는 서로 독립적으로 try-catch됩니다. 하나가 실패해도 나머지는 정상 노출되고, 실패한 부분만 빈 값으로 내려갑니다.
 - **인메모리 TTL 캐시**(`app.festival.detail-info.cache-ttl`, 기본 1시간): 축제 상세 페이지를 열 때마다 매번 3번씩 TourAPI를 호출하면 일일 호출 한도를 트래픽에 따라 예측 불가능하게 소진할 수 있어(배치 동기화와 달리 요청 기반 부하), `contentId` 기준 `ConcurrentHashMap` 캐시로 반복 조회를 흡수합니다. Redis는 MVP 단계라 도입하지 않았습니다. 전부 실패해 빈 결과가 나온 경우는 캐싱하지 않아 다음 요청에서 재시도합니다.
 - `getFestivalDetail()`에는 의도적으로 `@Transactional`을 걸지 않았습니다 — 외부 API 호출(수백 ms~초 단위) 중에 DB 커넥션을 점유하지 않기 위해서입니다. DB 조회(`findById`, `findAllByFestivalIdIn`)는 Spring Data 리포지토리가 각각 자체 트랜잭션으로 처리합니다.

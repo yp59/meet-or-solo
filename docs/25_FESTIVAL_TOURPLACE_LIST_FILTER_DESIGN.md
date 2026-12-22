@@ -288,6 +288,7 @@ GET /api/festivals?page=&size=&keyword=&sigunguCode=&sort=
 - `IntersectionObserver`로 목록 끝 sentinel을 감시해 `hasNext`일 때만 다음 페이지를 요청합니다.
 - **반드시 지킬 것**: `keyword`, `sigunguCode`, `sort`, 세그먼트, 카테고리 중 하나라도 바뀌면
   `page=0`으로 리셋하고 **누적 배열을 비웁니다.** 이걸 놓치면 필터를 바꿔도 이전 결과가 남습니다.
+- 결과 개수는 누적한 항목 수가 아니라 응답의 `totalElements`를 표시합니다.
 - 중복 요청 방지: 로딩 중이면 observer 콜백을 무시하는 가드가 필요합니다(스크롤 중 콜백이 연속
   발생함).
 
@@ -330,7 +331,7 @@ offset 페이징의 알려진 한계: 스크롤 중에 데이터가 바뀌면 �
 | 지역 | 시군구 선택 (기본값 전체) |
 | 카테고리 | 기존 `contentTypeId` 유지 (전체/관광지/문화시설/액티비티/맛집) |
 | 검색 | 기존 `keyword` 유지 (300ms 디바운스) |
-| 정렬 | `TITLE_ASC`(기본, 현재 동작과 동일), `RECENTLY_ADDED` |
+| 정렬 | `TITLE_ASC`(기본, 가나다순), `RECENTLY_ADDED` |
 | 페이지 | 20개 단위 무한스크롤 |
 
 축제(5장)와 파라미터 구조가 같아져서 두 세그먼트의 필터 UI를 같은 방식으로 만들 수 있습니다.

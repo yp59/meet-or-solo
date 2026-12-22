@@ -122,6 +122,8 @@ while candidates가 남아있고 stops.size < MAX_STOPS:
 return stops
 ```
 
+결과가 2곳 이상이고 전부 `39`이면 3.3절의 보완 규칙으로 처음부터 다시 구성합니다.
+
 ## 4. API 설계
 
 새 엔드포인트를 추가합니다. 기존 `nearby-spots`(순서 없는 목록, `HomePage` 등 다른 화면이 계속
@@ -207,6 +209,8 @@ GET /api/festivals/{id}/solo-course?type=HALF|FULL
 - 3.3절 카테고리 연속 방지: (a) 다른 카테고리 대안이 허용 범위 내에 있으면 그 대안을 선택하는지,
   (b) 대안이 범위 밖이거나 없으면 원래 가장 가까운 후보를 그대로 선택하는지, (c) 첫 스톱에는
   규칙이 적용되지 않는지
+- 3.3절 음식점만 뽑힌 코스 보완: (a) 음식점 수를 줄이고 3,000m까지 다른 종류를 찾는지, (b) 다른
+  종류가 없으면 음식점으로 채우는지, (c) 다른 종류가 섞인 코스는 바꾸지 않는지
 - 좌표 없는 축제, `HIDDEN` 축제, 잘못된 `type` 파라미터 처리
 - 후보 필터링(반경, `ACTIVE` 상태)은 기존 `getNearbyTourPlaces` 회귀 테스트로 이미 커버되므로
   중복 작성하지 않고 재사용 가능 여부만 확인
@@ -215,6 +219,8 @@ GET /api/festivals/{id}/solo-course?type=HALF|FULL
 
 - `MAX_HOP_METERS`(1,500m), `MAX_STOPS`(6개), 카테고리별 체류시간(3.2절 표 값),
   `DIVERSITY_TOLERANCE`(1.5배) — 초안 수치 그대로 적용.
+- 음식점만 뽑힌 코스를 다시 만들 때만 음식점 수(반나절 1곳·하루 2곳)와
+  `RELAXED_HOP_METERS`(3,000m)를 적용.
 - `HALF`/`FULL` 두 값 고정, 사용자가 직접 시간을 입력하는 UI는 두지 않음.
 - 반경은 쿼리 파라미터로 열지 않고 코스는 고정 반경(5,000m, `nearby-spots` 기본값과 동일)만 사용.
 

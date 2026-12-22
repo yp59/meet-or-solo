@@ -328,6 +328,7 @@ PWA 기본 설정은 `vite.config.ts`의 `VitePWA`로 구성합니다.
 | `AdminMemberPage` | 회원 및 제재 관리 |
 | `AdminFestivalPage` | 축제/API 데이터 관리 |
 | `AdminBatchLogPage` | batch/API 호출 로그 모니터링 |
+| `NotFoundPage` | `*`. 등록되지 않은 주소의 안내와 홈 이동. `Routes`의 맨 끝에 둔다 |
 
 ## Modal/Popup
 
@@ -754,7 +755,8 @@ Kakao JavaScript Key는 환경 설정으로 주입하고 저장소에 커밋하�
 
 - 화면은 `/mypage/inquiries`(목록), `/mypage/inquiries/new`(작성), `/mypage/inquiries/:inquiryId`
   (스레드) 3개이고, 진입점은 `MyPage`의 "1:1 문의" 행입니다. 목록은 `BlockedMembersPage`의
-  상태 분기 패턴(loading / 빈 상태 / 오류·재시도)을 따릅니다.
+  상태 분기 패턴(loading / 빈 상태 / 오류·재시도)을 따릅니다. 20건이 넘으면 `더 보기`로 이어
+  붙이고, 추가 조회가 실패해도 이미 보여준 목록은 지우지 않습니다.
 - **미확인 답변 badge는 부가 기능이 아니라 필수입니다.** 관리자 답변을 사용자에게 밀어줄 채널이
   없습니다. STOMP·알림함·Web Push가 생긴 뒤에도 그렇습니다 — 셋 다 **매칭 상태 변화
   (`MatchingStateChangedEvent`)만** 실어 나르고 문의 답변은 그 경로에 올라가지 않습니다.
@@ -784,6 +786,11 @@ Kakao JavaScript Key는 환경 설정으로 주입하고 저장소에 커밋하�
 
 설계 근거는 `docs/25_FESTIVAL_TOURPLACE_LIST_FILTER_DESIGN.md` 14장입니다.
 
+- **조건은 주소에 보관합니다.** 탭·검색어·필터를 `/spots?tab=spot&q=강릉`처럼 `replace`로 적어
+  두어, 상세를 보고 뒤로 와도 찾던 조건이 남습니다. 기본값은 적지 않고, 모르는 값은 기본값으로
+  되돌립니다. 변환은 `utils/exploreQuery.ts` 한 곳에서 합니다. 스크롤 위치는 복원하지 않습니다.
+- **개수는 서버의 `totalElements`입니다.** 불러온 항목 수를 세면 전체가 59개여도 20개로 보입니다.
+
 ### 축제 세그먼트
 
 필터 행은 `지역` · `상태` · `정렬` · 기간 선택 4개입니다.
@@ -800,6 +807,7 @@ Kakao JavaScript Key는 환경 설정으로 주입하고 저장소에 커밋하�
 ### 관광지 세그먼트
 
 `지역` · `정렬`입니다. 정렬에 `좋아요 많은순`·`후기 많은순`이 추가됐고 `이름순`이 기본입니다.
+이름순은 가나다순이고, 숫자·영문·기호로 시작하는 이름은 한글 뒤에 옵니다.
 
 ### 목록 카드의 좋아요·후기 수
 
@@ -822,6 +830,11 @@ Kakao JavaScript Key는 환경 설정으로 주입하고 저장소에 커밋하�
 목록 API 기본 정렬이 `START_DATE_ASC`에서 `RECENTLY_ADDED`로 바뀌었습니다. `HomePage`의
 "다가오는 축제" 목록과 히어로 폴백(`pickFallbackFestival`)이 둘 다 배열 순서에 의존하므로,
 받은 목록을 브라우저에서 `sortByStartDate`로 다시 정렬합니다.
+
+### 홈 화면의 조회 실패
+
+축제 목록 조회가 실패하면 "축제를 불러오지 못했어요"와 `다시 시도`를 보여주고 목록만 다시
+조회합니다. 내 정보와 주변 관광지는 보조 정보라 실패해도 안내하지 않습니다.
 
 ## 목록에서 바로 찜하기
 

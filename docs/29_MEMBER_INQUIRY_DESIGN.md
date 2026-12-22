@@ -308,6 +308,7 @@ PATCH  /api/admin/inquiries/{inquiryId}
 ```
 
 목록은 `BlockedMembersPage`의 상태 분기 패턴(loading / 빈 상태 / 오류·재시도)을 따릅니다.
+20건이 넘으면 `더 보기`로 다음 페이지를 이어 붙입니다.
 `AccountRestrictionNotice`에서 `SUSPENDED` 회원은
 `/mypage/inquiries/new?category=SANCTION_APPEAL`로 유도할 수 있습니다.
 
